@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: financial-gateway
+
+  # ==================== 生产环境数据库 ====================
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/financial_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DB_PASSWORD:your_password_here}
+
+  # ==================== Python FastAPI 服务地址 ====================
+  # 后续模块四会封装为 HTTP Interface，这里先用简单配置管理
+  python-api:
+    base-url: http://localhost:8000
+    timeout: 30000
+
+# ==================== MyBatis-Plus 配置 ====================
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.financial.gateway.domain
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ==================== JWT 配置 ====================
+jwt:
+  secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
+  expiration: 86400000   # 24小时，单位毫秒
+
+# ==================== OpenAPI / Swagger 配置 ====================
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# ==================== 日志配置 ====================
+logging:
+  level:
+    com.financial.gateway: DEBUG
+    com.financial.gateway.common: TRACE
